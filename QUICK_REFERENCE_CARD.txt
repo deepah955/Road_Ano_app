@@ -1,0 +1,204 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    ROAD MONITOR APP - QUICK REFERENCE                    ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 1: UPDATE SDK PATH                                                  │
+├──────────────────────────────────────────────────────────────────────────┤
+│ File: local.properties                                                   │
+│ Change: sdk.dir=C\:\\Users\\YOUR_USERNAME\\AppData\\Local\\Android\\Sdk  │
+│ To:     sdk.dir=C\:\\Users\\deepa\\AppData\\Local\\Android\\Sdk          │
+│ Save: Ctrl + S                                                           │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 2: OPEN IN ANDROID STUDIO                                           │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 1. Launch Android Studio                                                 │
+│ 2. Click "Open"                                                          │
+│ 3. Navigate to: C:\Users\deepa\OneDrive\Desktop\Laptop backup\          │
+│                 RoadAnomaly_App                                          │
+│ 4. Click "OK"                                                            │
+│ 5. Wait for Gradle sync (2-5 minutes)                                    │
+│ 6. Look for "BUILD SUCCESSFUL" message                                   │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 3: CREATE EMULATOR                                                  │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 1. Click phone icon (📱) in toolbar → Device Manager                     │
+│ 2. Click "Create Device"                                                 │
+│ 3. Select: Pixel 5                                                       │
+│ 4. Click "Next"                                                          │
+│ 5. Select: Tiramisu (API 33) - Download if needed                        │
+│ 6. Click "Next"                                                          │
+│ 7. Name: Road_Monitor_Test                                               │
+│ 8. Show Advanced Settings:                                               │
+│    - Graphics: Hardware - GLES 2.0                                       │
+│    - Boot option: Cold boot                                              │
+│ 9. Click "Finish"                                                        │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 4: RUN APP                                                          │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 1. Start emulator: Click ▶️ in Device Manager                            │
+│ 2. Wait for boot (1-3 minutes)                                           │
+│ 3. In emulator Settings → Location → Turn ON                             │
+│ 4. In Android Studio: Click green ▶️ "Run" button                        │
+│ 5. Wait for build and install (1-2 minutes)                              │
+│ 6. Grant permissions:                                                    │
+│    ✓ Location: "While using the app"                                     │
+│    ✓ Notifications: "Allow"                                              │
+│    ✓ Display over other apps: "Allow"                                    │
+│ 7. App starts service and closes                                         │
+│ 8. Swipe down → See "Road Monitor Active" notification ✅                │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ STEP 5: TEST EVENT                                                       │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 1. Click "..." (three dots) on emulator toolbar                          │
+│ 2. Select "Virtual sensors"                                              │
+│ 3. Click "Accelerometer"                                                 │
+│ 4. Set Z-axis to 15.0 (drag slider or type)                              │
+│ 5. Wait 200ms (count "one-Mississippi")                                  │
+│ 6. Set Z-axis back to 9.8                                                │
+│ 7. Watch for dialog to appear! 🎉                                        │
+│                                                                          │
+│ Expected Dialog:                                                         │
+│ ┌────────────────────────────────┐                                       │
+│ │ Confirm Road Event             │                                       │
+│ │ Detected: POTHOLE              │                                       │
+│ │ [ POTHOLE ]                    │                                       │
+│ │ [ SPEED_BREAKER ]              │                                       │
+│ │ [ CONGESTION ]                 │                                       │
+│ │ [ ACCIDENT ]                   │                                       │
+│ │ [ IGNORE ]                     │                                       │
+│ └────────────────────────────────┘                                       │
+└──────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         TESTING SCENARIOS                                ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ TEST 1: POTHOLE (Z = 15.0)                                               │
+│ Result: Dialog shows "POTHOLE"                                           │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ TEST 2: SEVERE ANOMALY (Z = 20.0)                                        │
+│ Result: Dialog shows "SEVERE_ANOMALY"                                    │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ TEST 3: COOLDOWN (Trigger twice quickly)                                 │
+│ Result: Only first event shows dialog, second ignored                    │
+│ Wait: 10 seconds before next event                                       │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ TEST 4: DIALOG TIMEOUT                                                   │
+│ Action: Don't tap anything                                               │
+│ Result: Dialog auto-closes after 6 seconds                               │
+└──────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         KEYBOARD SHORTCUTS                               ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Shift + F10          Run app
+Ctrl + F9            Build project
+Alt + 6              Open Logcat
+Ctrl + Shift + A     Find action
+Ctrl + Alt + L       Format code
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         USEFUL ADB COMMANDS                              ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+adb devices                              List connected devices
+adb logcat | findstr RoadMonitor         View app logs
+adb shell dumpsys activity services      Check service status
+adb uninstall com.roadmonitor            Uninstall app
+adb install app-debug.apk                Install APK
+adb shell pm clear com.roadmonitor       Clear app data
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         TROUBLESHOOTING                                  ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: Gradle sync fails                                               │
+│ SOLUTION: File → Invalidate Caches → Invalidate and Restart              │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: Emulator won't start                                            │
+│ SOLUTION: Enable Virtualization in BIOS (VT-x/AMD-V)                     │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: Dialog doesn't appear                                           │
+│ SOLUTION: Check "Display over other apps" permission                     │
+└──────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: No location updates                                             │
+│ SOLUTION: Settings → Location → Turn ON in emulator                      │
+└──────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         APP CONFIGURATION                                ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+Z-axis threshold:        3.5 m/s²
+Spike duration:          < 200 ms
+Event cooldown:          10 seconds
+Interaction pause:       5 seconds
+Dialog timeout:          6 seconds
+Minimum speed:           15 km/h
+Gyro threshold:          1.5 rad/s
+Stability delay:         2 seconds
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         VERIFICATION CHECKLIST                           ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+[ ] SDK path updated
+[ ] Project opened in Android Studio
+[ ] Gradle sync successful
+[ ] Emulator created
+[ ] Emulator started
+[ ] Location enabled
+[ ] App installed
+[ ] Permissions granted
+[ ] Notification visible
+[ ] Test event triggered
+[ ] Dialog appeared
+[ ] Logs visible in Logcat
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         IMPORTANT FILES                                  ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+DETAILED_SETUP_STEPS.md      ← Full step-by-step guide (READ THIS!)
+QUICK_START.md               ← Fast 5-minute setup
+EMULATOR_SETUP_GUIDE.md      ← Emulator configuration
+IMPLEMENTATION_CHECKLIST.md  ← Feature verification
+APP_FLOW_DIAGRAM.txt         ← Visual app flow
+PROJECT_SUMMARY.txt          ← Complete summary
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         NEED HELP?                                       ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+1. Read DETAILED_SETUP_STEPS.md for complete instructions
+2. Check Logcat for error messages
+3. Verify all permissions are granted
+4. Try on physical device for accurate results
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    🎉 YOU'RE READY TO TEST! 🎉                           ║
+╚══════════════════════════════════════════════════════════════════════════╝

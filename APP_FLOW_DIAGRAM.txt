@@ -1,0 +1,200 @@
+================================================================================
+                    ROAD ANOMALY DETECTION APP FLOW
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                          APP LAUNCH                                     │
+│                         MainActivity                                    │
+│                                                                         │
+│  1. Request Permissions:                                                │
+│     ✓ Location (Fine & Coarse)                                          │
+│     ✓ Notifications                                                     │
+│     ✓ Display over other apps                                           │
+│                                                                         │
+│  2. Start SensorMonitoringService                                       │
+│  3. Close MainActivity (NO UI)                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                   FOREGROUND SERVICE RUNNING                            │
+│                  SensorMonitoringService                                │
+│                                                                         │
+│  ┌───────────────────────────────────────────────────────────────┐     │
+│  │  CONTINUOUS MONITORING (No Data Storage)                      │     │
+│  │                                                                │     │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐        │     │
+│  │  │ Accelerometer│  │  Gyroscope   │  │     GPS      │        │     │
+│  │  │   (Z-axis)   │  │  (Rotation)  │  │   (Speed)    │        │     │
+│  │  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘        │     │
+│  │         │                  │                  │                │     │
+│  │         └──────────────────┴──────────────────┘                │     │
+│  │                            │                                   │     │
+│  │                            ▼                                   │     │
+│  │                  ┌──────────────────┐                          │     │
+│  │                  │  Screen Monitor  │                          │     │
+│  │                  │ (BroadcastRcvr)  │                          │     │
+│  │                  └──────────────────┘                          │     │
+│  └───────────────────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      EVENT DETECTION LOGIC                              │
+│                                                                         │
+│  Accelerometer detects Z-axis spike >= 3.5 m/s²                        │
+│                    │                                                    │
+│                    ▼                                                    │
+│  Check spike duration < 200ms?                                          │
+│                    │                                                    │
+│                    ▼                                                    │
+│  ┌─────────────────────────────────────────────────────────────┐       │
+│  │              FILTER CHECKS (All Must Pass)                  │       │
+│  │                                                              │       │
+│  │  ❌ Last event < 10 sec ago?        → IGNORE                │       │
+│  │  ❌ Orientation unstable?            → IGNORE                │       │
+│  │  ❌ User interacting with phone?     → IGNORE                │       │
+│  │  ❌ Speed < 15 km/h?                 → IGNORE                │       │
+│  │  ❌ Z-axis < 3.5 m/s²?               → IGNORE                │       │
+│  │                                                              │       │
+│  │  ✅ All checks passed                → VALID EVENT           │       │
+│  └─────────────────────────────────────────────────────────────┘       │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      EVENT CLASSIFICATION                               │
+│                                                                         │
+│  Rule-Based Classification:                                             │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────┐       │
+│  │  IF z > 6.0        → "SEVERE_ANOMALY"                       │       │
+│  │  IF z 3.5 - 6.0    → "POTHOLE"                              │       │
+│  │  ELSE              → "ROAD_ANOMALY"                         │       │
+│  └─────────────────────────────────────────────────────────────┘       │
+│                                                                         │
+│  Store event data:                                                      │
+│  • predicted_type                                                       │
+│  • z_peak                                                               │
+│  • latitude, longitude                                                  │
+│  • timestamp                                                            │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    VALIDATION DIALOG (ONLY UI)                          │
+│                   ValidationDialogActivity                              │
+│                                                                         │
+│  ┌───────────────────────────────────────────────────────────┐         │
+│  │                                                            │         │
+│  │         🚨 Confirm Road Event                              │         │
+│  │                                                            │         │
+│  │    Detected: POTHOLE                                       │         │
+│  │    Confirm or select correct type:                         │         │
+│  │                                                            │         │
+│  │    [ POTHOLE ]                                             │         │
+│  │    [ SPEED_BREAKER ]                                       │         │
+│  │    [ CONGESTION ]                                          │         │
+│  │    [ ACCIDENT ]                                            │         │
+│  │    [ IGNORE ]                                              │         │
+│  │                                                            │         │
+│  │    Auto-dismiss in 6 seconds...                            │         │
+│  │                                                            │         │
+│  └───────────────────────────────────────────────────────────┘         │
+│                                                                         │
+│  User Actions:                                                          │
+│  • Selects type     → validated_type = selected                        │
+│  • Ignores/Timeout  → validated_type = null (use predicted)            │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        API COMMUNICATION                                │
+│                                                                         │
+│  POST https://YOUR_API_PLACEHOLDER/api/event                            │
+│                                                                         │
+│  Payload:                                                               │
+│  {                                                                      │
+│    "device_id": "android_device_123",                                   │
+│    "latitude": 12.9716,                                                 │
+│    "longitude": 77.5946,                                                │
+│    "z_peak": 4.5,                                                       │
+│    "predicted_type": "POTHOLE",                                         │
+│    "validated_type": "POTHOLE",                                         │
+│    "timestamp": 1708531200000                                           │
+│  }                                                                      │
+│                                                                         │
+│  ✅ Event logged to backend                                             │
+│  ✅ Dialog closes                                                       │
+│  ✅ Service continues monitoring                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    BACK TO MONITORING                                   │
+│                                                                         │
+│  • Reset zPeak to 0                                                     │
+│  • Start 10-second cooldown                                             │
+│  • Continue sensor monitoring                                           │
+│  • Wait for next event...                                               │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                          HUMAN INTERACTION FILTER
+================================================================================
+
+Continuously monitors for human phone usage:
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  Screen ON Event                                                        │
+│  ├─→ Set isUserInteracting = true                                       │
+│  └─→ Wait 5 seconds → Set isUserInteracting = false                     │
+│                                                                         │
+│  Device Unlock Event                                                    │
+│  ├─→ Set isUserInteracting = true                                       │
+│  └─→ Wait 5 seconds → Set isUserInteracting = false                     │
+│                                                                         │
+│  Rapid Orientation Change (Gyro > 1.5 rad/s)                            │
+│  ├─→ Set isOrientationStable = false                                    │
+│  └─→ Wait 2 seconds → Set isOrientationStable = true                    │
+│                                                                         │
+│  App Removed from Recent Apps                                           │
+│  ├─→ Set isUserInteracting = true                                       │
+│  └─→ Wait 5 seconds → Set isUserInteracting = false                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+When isUserInteracting = true OR isOrientationStable = false:
+→ ALL events are IGNORED (prevents false positives)
+
+================================================================================
+                          DATA FLOW SUMMARY
+================================================================================
+
+Sensors → Detection → Filters → Classification → Dialog → API → Continue
+
+Key Points:
+✓ NO continuous data storage
+✓ Data logged ONLY when valid event occurs
+✓ Human interaction automatically filtered
+✓ Speed and orientation checks prevent false positives
+✓ 10-second cooldown prevents duplicate events
+✓ User validation improves accuracy
+✓ Background service runs continuously
+✓ Minimal battery usage (PARTIAL_WAKE_LOCK)
+
+================================================================================
+                          BOOT BEHAVIOR
+================================================================================
+
+Device Boot
+    │
+    ▼
+BootReceiver triggered
+    │
+    ▼
+Start SensorMonitoringService
+    │
+    ▼
+Resume monitoring automatically
+
+================================================================================
